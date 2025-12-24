@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogo da Sorte</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    button {
+      font-size: 20px;
+      padding: 10px 18px;
+      margin: 6px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-num {
+      background: #00bcd4;
+      color: #000;
+    }
+
+    .btn-num:hover {
+      background: #00acc1;
+    }
+
+    #mensagem {
+      margin-top: 15px;
+      font-size: 18px;
+      min-height: 24px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🎮 Jogo da Sorte</h1>
+
+<p>❤️ Vidas: <span id="vidas">3</span></p>
+<p>🏁 Fase: <span id="fase">1</span> / 10</p>
+<p>⭐ Pontos: <span id="pontos">0</span></p>
+
+<p>Escolha um número de 1 a 6:</p>
+
+<div id="botoes"></div>
+
+<p id="mensagem"></p>
+
+<script>
+  let vidas = 3;
+  let fase = 1;
+  let pontos = 0;
+  const FASE_MAX = 10;
+
+  const botoesDiv = document.getElementById("botoes");
+
+  for (let i = 1; i <= 6; i++) {
+    const btn = document.createElement("button");
+    btn.innerText = i;
+    btn.className = "btn-num";
+    btn.onclick = () => jogar(i);
+    botoesDiv.appendChild(btn);
+  }
+
+  function jogar(escolha) {
+    if (vidas <= 0 || fase > FASE_MAX) return;
+
+    const sorteado = Math.floor(Math.random() * 6) + 1;
+
+    if (escolha === sorteado) {
+      pontos += 2;
+      fase++;
+      document.getElementById("mensagem").innerText =
+        ✅ Acertou! Número sorteado: ${sorteado};
+    } else {
+      vidas--;
+      pontos--;
+      document.getElementById("mensagem").innerText =
+        ❌ Errou! Número sorteado: ${sorteado};
+
+      if (pontos <= -2 && fase > 1) {
+        fase--;
+        pontos = 0;
+        document.getElementById("mensagem").innerText +=
+          " 🔙 Voltou uma fase!";
+      }
+    }
+
+    atualizarTela();
+
+    if (fase > FASE_MAX) {
+      document.body.innerHTML = `
+        <h1>🎉 PARABÉNS!</h1>
+        <p>Você concluiu todas as 10 fases!</p>
+        <p>⭐ Pontuação final: ${pontos}</p>
+      `;
+    }
+
+    if (vidas <= 0) {
+      document.body.innerHTML = `
+        <h1>💀 FIM DE JOGO</h1>
+        <p>Você chegou até a fase ${fase}</p>
+        <p>⭐ Pontos finais: ${pontos}</p>
+      `;
+    }
+  }
+
+  function atualizarTela() {
+    document.getElementById("vidas").innerText = vidas;
+    document.getElementById("fase").innerText = fase;
+    document.getElementById("pontos").innerText = pontos;
+  }
+</script>
+
+</body>
+</html>
